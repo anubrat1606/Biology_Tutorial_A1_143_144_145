@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slime Mold Urban Intelligence</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Leaflet Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+  <!-- ═══════════════════════════════════════════════════════════════════
+       HERO SECTION
+  ══════════════════════════════════════════════════════════════════════ -->
+  <section id="hero">
+    <canvas id="heroCanvas"></canvas>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Bio-Inspired Urban Intelligence</p>
+      <h1 class="hero-title">How a <span class="highlight">Brainless Organism</span><br/>Can Design Smarter Cities</h1>
+      <p class="hero-subtitle">Slime Mold–Inspired Intelligence for Urban Planning Optimization</p>
+      <div class="hero-buttons">
+        <button id="startSimBtn" class="btn-primary">
+          <span class="btn-icon">▶</span> Start City Simulation
+        </button>
+        <button id="learnMoreBtn" class="btn-secondary">Learn the Science</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-value">40%</span><span class="stat-label">More Efficient</span></div>
+        <div class="stat"><span class="stat-value">0</span><span class="stat-label">Brain Cells Needed</span></div>
+        <div class="stat"><span class="stat-value">∞</span><span class="stat-label">Adaptability</span></div>
+      </div>
+    </div>
+    <div class="scroll-indicator">
+      <span>Scroll to explore</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       CITY MAP SIMULATION (MAIN FEATURE)
+  ══════════════════════════════════════════════════════════════════════ -->
+  <section id="simulation">
+    <div class="section-header">
+      <p class="section-eyebrow">Interactive Simulation</p>
+      <h2 class="section-title">Design Your City Network</h2>
+      <p class="section-desc">Place population centers, add obstacles, and watch nature optimize.</p>
+    </div>
+
+    <div class="sim-container">
+      <div class="sim-sidebar glass">
+        <div class="sidebar-section">
+          <h3>City Selection</h3>
+          <div class="city-select">
+            <button class="city-btn active" data-city="custom">Custom</button>
+            <button class="city-btn" data-city="tokyo">Tokyo</button>
+            <button class="city-btn" data-city="delhi">Delhi</button>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <h3>Tools</h3>
+          <div class="tools-grid">
+            <button class="tool-btn active" data-tool="node" title="Add Population Center">
+              <span class="tool-icon">📍</span>
+              <span class="tool-label">Node</span>
+            </button>
+            <button class="tool-btn" data-tool="obstacle" title="Add Obstacle">
+              <span class="tool-icon">🚧</span>
+              <span class="tool-label">Block</span>
+            </button>
+            <button class="tool-btn" data-tool="hospital" title="Add Hospital">
+              <span class="tool-icon">🏥</span>
+              <span class="tool-label">Hospital</span>
+            </button>
+            <button class="tool-btn" data-tool="office" title="Add Office Zone">
+              <span class="tool-icon">🏢</span>
+              <span class="tool-label">Office</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <h3>Layers</h3>
+          <div class="layer-toggles">
+            <label class="layer-toggle">
+              <input type="checkbox" id="layerRoads" checked />
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">🛣️ Roads</span>
+            </label>
+            <label class="layer-toggle">
+              <input type="checkbox" id="layerMetro" checked />
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">🚇 Metro</span>
+            </label>
+            <label class="layer-toggle">
+              <input type="checkbox" id="layerEmergency" />
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">🚑 Emergency</span>
+            </label>
+            <label class="layer-toggle">
+              <input type="checkbox" id="layerUtility" />
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">⚡ Utilities</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <h3>Controls</h3>
+          <div class="control-group">
+            <label>Growth Speed</label>
+            <input type="range" id="simSpeed" min="0.5" max="3" step="0.1" value="1.5" />
+            <span class="control-value" id="simSpeedVal">1.5x</span>
+          </div>
+          <div class="control-group">
+            <label>Decay Rate</label>
+            <input type="range" id="simDecay" min="0.01" max="0.06" step="0.005" value="0.025" />
+            <span class="control-value" id="simDecayVal">0.025</span>
+          </div>
+        </div>
+
+        <div class="sidebar-actions">
+          <button id="runSimulation" class="btn-primary full-width">
+            <span>▶</span> Run Simulation
+          </button>
+          <button id="resetSimulation" class="btn-ghost full-width">
+            <span>↺</span> Reset
+          </button>
+          <button id="disasterBtn" class="btn-danger full-width">
+            <span>🚨</span> Simulate Disaster
+          </button>
+        </div>
+      </div>
+
+      <div class="sim-main">
+        <div class="map-container glass">
+          <div id="cityMap"></div>
+          <canvas id="slimeOverlay"></canvas>
+          <div class="map-overlay-badge" id="mapBadge">Click map to add nodes • Use tools to place different markers</div>
+          <div class="map-stats glass">
+            <div class="map-stat">
+              <span class="map-stat-label">Nodes</span>
+              <span class="map-stat-value" id="nodeCount">0</span>
+            </div>
+            <div class="map-stat">
+              <span class="map-stat-label">Connections</span>
+              <span class="map-stat-value" id="edgeCount">0</span>
+            </div>
+            <div class="map-stat">
+              <span class="map-stat-label">Efficiency</span>
+              <span class="map-stat-value" id="efficiency">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SIDE-BY-SIDE COMPARISON
+  ══════════════════════════════════════════════════════════════════════ -->
+  <section id="comparison">
+    <div class="section-header">
+      <p class="section-eyebrow">Visual Proof</p>
+      <h2 class="section-title">Traditional vs. Nature-Optimized</h2>
+      <p class="section-desc">See how slime mold intelligence creates more efficient networks.</p>
+    </div>
+
+    <div class="comparison-container">
+      <div class="comparison-panel glass">
+        <div class="panel-header">
+          <span class="panel-icon">👷</span>
+          <h3>Human-Planned Network</h3>
+        </div>
+        <canvas id="humanCanvas"></canvas>
+        <div class="panel-stats">
+          <div class="panel-stat">
+            <span class="stat-icon">📏</span>
+            <span class="stat-num" id="humanLength">2,847</span>
+            <span class="stat-unit">km total</span>
+          </div>
+          <div class="panel-stat">
+            <span class="stat-icon">🔗</span>
+            <span class="stat-num" id="humanConnections">24</span>
+            <span class="stat-unit">connections</span>
+          </div>
+          <div class="panel-stat negative">
+            <span class="stat-icon">⚠️</span>
+            <span class="stat-num" id="humanRedundant">8</span>
+            <span class="stat-unit">redundant</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="comparison-vs">
+        <span>VS</span>
+      </div>
+
+      <div class="comparison-panel glass winner">
+        <div class="panel-header">
+          <span class="panel-icon">🧬</span>
+          <h3>Slime Mold Optimized</h3>
+          <span class="winner-badge">More Efficient</span>
+        </div>
+        <canvas id="slimeCanvas"></canvas>
+        <div class="panel-stats">
+          <div class="panel-stat positive">
+            <span class="stat-icon">📏</span>
+            <span class="stat-num" id="slimeLength">1,692</span>
+            <span class="stat-unit">km total</span>
+          </div>
+          <div class="panel-stat">
+            <span class="stat-icon">🔗</span>
+            <span class="stat-num" id="slimeConnections">18</span>
+            <span class="stat-unit">connections</span>
+          </div>
+          <div class="panel-stat positive">
+            <span class="stat-icon">✓</span>
+            <span class="stat-num" id="slimeRedundant">0</span>
+            <span class="stat-unit">redundant</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comparison-summary glass">
+      <div class="summary-stat">
+        <span class="summary-value positive">40%</span>
+        <span class="summary-label">Shorter Total Path</span>
+      </div>
+      <div class="summary-stat">
+        <span class="summary-value positive">25%</span>
+        <span class="summary-label">Fewer Connections</span>
+      </div>
+      <div class="summary-stat">
+        <span class="summary-value positive">100%</span>
+        <span class="summary-label">Resilience Maintained</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       BIOLOGY → ENGINEERING TRANSLATION
+  ══════════════════════════════════════════════════════════════════════ -->
+  <section id="translation">
+    <div class="section-header">
+      <p class="section-eyebrow">The Science</p>
+      <h2 class="section-title">Biology → Engineering</h2>
+      <p class="section-desc">How nature's algorithm translates to urban planning.</p>
+    </div>
+
+    <div class="translation-grid">
+      <div class="translation-card glass">
+        <div class="card-biology">
+          <span class="card-icon">🍄</span>
+          <span class="card-label">Food Sources</span>
+        </div>
+        <div class="card-arrow">→</div>
+        <div class="card-engineering">
+          <span class="card-icon">🏙️</span>
+          <span class="card-label">Population Hubs</span>
+        </div>
+      </div>
+
+      <div class="translation-card glass">
+        <div class="card-biology">
+          <span class="card-icon">💧</span>
+          <span class="card-label">Nutrient Flow</span>
+        </div>
+        <div class="card-arrow">→</div>
+        <div class="card-engineering">
+          <span class="card-icon">🚗</span>
+          <span class="card-label">Traffic Density</span>
+        </div>
+      </div>
+
+      <div class="translation-card glass">
+        <div class="card-biology">
+          <span class="card-icon">🔬</span>
+          <span class="card-label">Tube Thickening</span>
+        </div>
+        <div class="card-arrow">→</div>
+        <div class="card-engineering">
+          <span class="card-icon">🛣️</span>
+          <span class="card-label">Road Widening</span>
+        </div>
+      </div>
+
+      <div class="translation-card glass">
+        <div class="card-biology">
+          <span class="card-icon">🥀</span>
+          <span class="card-label">Tube Decay</span>
+        </div>
+        <div class="card-arrow">→</div>
+        <div class="card-engineering">
+          <span class="card-icon">🚫</span>
+          <span class="card-label">Remove Unused Roads</span>
+        </div>
+      </div>
+
+      <div class="translation-card glass">
+        <div class="card-biology">
+          <span class="card-icon">🪨</span>
+          <span class="card-label">Obstacle Avoidance</span>
+        </div>
+        <div class="card-arrow">→</div>
+        <div class="card-engineering">
+          <span class="card-icon">🌊</span>
+          <span class="card-label">Rivers / Buildings</span>
+        </div>
+      </div>
+
+      <div class="translation-card glass">
+        <div class="card-biology">
+          <span class="card-icon">🔄</span>
+          <span class="card-label">Self-Repair</span>
+        </div>
+        <div class="card-arrow">→</div>
+        <div class="card-engineering">
+          <span class="card-icon">🚨</span>
+          <span class="card-label">Disaster Recovery</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       USE CASES
+  ══════════════════════════════════════════════════════════════════════ -->
+  <section id="usecases">
+    <div class="section-header">
+      <p class="section-eyebrow">Applications</p>
+      <h2 class="section-title">Real-World Impact</h2>
+    </div>
+
+    <div class="usecase-grid">
+      <div class="usecase-card glass">
+        <div class="usecase-bg"></div>
+        <span class="usecase-icon">🛣️</span>
+        <h4>Road Network Optimization</h4>
+      </div>
+      <div class="usecase-card glass">
+        <div class="usecase-bg"></div>
+        <span class="usecase-icon">🚇</span>
+        <h4>Metro & Rail Planning</h4>
+      </div>
+      <div class="usecase-card glass">
+        <div class="usecase-bg"></div>
+        <span class="usecase-icon">🚑</span>
+        <h4>Emergency Evacuation Routes</h4>
+      </div>
+      <div class="usecase-card glass">
+        <div class="usecase-bg"></div>
+        <span class="usecase-icon">🏙️</span>
+        <h4>Smart City Expansion</h4>
+      </div>
+      <div class="usecase-card glass">
+        <div class="usecase-bg"></div>
+        <span class="usecase-icon">🌱</span>
+        <h4>Sustainable Infrastructure</h4>
+      </div>
+      <div class="usecase-card glass">
+        <div class="usecase-bg"></div>
+        <span class="usecase-icon">⚡</span>
+        <h4>Power Grid Design</h4>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       PRESENTATION MODE TOGGLE
+  ══════════════════════════════════════════════════════════════════════ -->
+  <div id="presentationToggle" class="presentation-toggle glass">
+    <button id="presentationBtn">
+      <span>🎬</span> Presentation Mode
+    </button>
+  </div>
+
+  <div id="presentationOverlay" class="presentation-overlay hidden">
+    <div class="presentation-caption" id="presentationCaption">Growth Phase</div>
+    <div class="presentation-progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <button id="exitPresentation" class="btn-ghost">Exit Presentation</button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════════════════════════════════ -->
+  <footer id="footer">
+    <div class="footer-content">
+      <div class="footer-quote">
+        "Nature adapts instantly. Cities should too."
+      </div>
+      <p class="footer-note">Slime mold demonstrates decentralized intelligence that can solve complex urban planning problems more efficiently than traditional top-down designs.</p>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
