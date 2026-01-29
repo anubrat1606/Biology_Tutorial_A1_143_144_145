@@ -30,6 +30,13 @@ An interactive, browser-based demo that applies slime mold–inspired network fo
 - OSRM demo server for routing; works without an API key but is rate-limited.
 - No build step required; plain HTML/JS/CSS.
 
+## Architecture (maps, API, bio-mimicry)
+- **Map layer**: Leaflet with Carto dark tiles (`https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png`).
+- **Routing API**: OSRM demo server, endpoint pattern `https://router.project-osrm.org/route/v1/driving/{startLng},{startLat};{endLng},{endLat}?overview=full&geometries=geojson`; returns road-following polylines plus distance/duration.
+- **Growth logic**: Haversine distances → Kruskal MST (union–find) to pick the minimal backbone → for each MST edge fetch OSRM route and cache it → assign strengths (hospital > office > general) → animated reveal with glow → finalize styled routes with popups.
+- **Adaptation**: Disaster mode picks a route, inserts an obstacle, clears the cache, and reruns the MST + routing pipeline to mimic slime mold rerouting around damage.
+- **Presentation/UX**: Hero canvas tendrils, side-by-side comparison canvas (human grid vs slime-optimized), and presentation mode that steps through phases automatically.
+
 ## How to run locally
 1. Clone or download the repo.
 2. From the project root, serve the folder with any static server, for example:
